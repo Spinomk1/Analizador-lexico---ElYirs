@@ -23,10 +23,11 @@ from pathlib import Path
 
 from Scanner import Scanner
 from Token import Token
-from Src.ErrorHandler import ErrorManager, FaseError
+from ErrorHandler import ErrorManager, FaseError
 from SymbolTable import TablaSimbolos
 
-EJEMPLO_POR_OMISION = "../Tests/Invalid/errores1.elypy"
+EJEMPLO_POR_OMISION = "../Tests/Valid/programa2.elypy"
+#EJEMPLO_POR_OMISION = "../Tests/Invalid/errores2.elypy"
 
 def leer_fuente(ruta: str) -> str:
     with open(ruta, "r", encoding="utf-8") as f:

@@ -49,6 +49,7 @@ class Scanner:
         self.tokens: List[Token] = []
         self.indent_stack = [0]          # pila de niveles de sangría
         self.paren_stack: List[str] = [] # pila de agrupadores abiertos: '(' '[' '{'
+        self.paren_pos: List[tuple] = [] # (línea, columna, posición) de cada agrupador abierto
         self.at_line_start = True        # ¿estamos al inicio de una línea lógica?
         self.errores: List[Token] = []   # acceso rápido a todos los tokens de error
 
@@ -242,6 +243,7 @@ class Scanner:
         linea, col = self.linea, self.columna
         self._advance()
         self.paren_stack.append(c)
+        self.paren_pos.append((linea, col, inicio))
         self._emit(_APERTURAS[c], c, linea, col, inicio, c)
 
     def _leer_cierre(self, c: str) -> None:
@@ -250,6 +252,7 @@ class Scanner:
         self._advance()
         if self.paren_stack and _PAREJA[self.paren_stack[-1]] == c:
             self.paren_stack.pop()
+            self.paren_pos.pop()
             self._emit(_CIERRES[c], c, linea, col, inicio, c)
         else:
             self._emit(TokenType.UNMATCHED_BRACKET, c, linea, col, inicio, c)
@@ -562,9 +565,11 @@ class Scanner:
             self._emit(TokenType.NEWLINE, "\n", self.linea, self.columna, self.pos, "")
 
         # Agrupadores sin cerrar
-        for simbolo in reversed(self.paren_stack):
-            self._emit(TokenType.UNCLOSED_BRACKET, simbolo, self.linea, self.columna, self.pos, simbolo)
+        # (se reportan en la línea y columna donde se abrieron)
+        for simbolo, (lin, col, pos) in zip(reversed(self.paren_stack), reversed(self.paren_pos)):
+            self._emit(TokenType.UNCLOSED_BRACKET, simbolo, lin, col, pos, simbolo)
         self.paren_stack.clear()
+        self.paren_pos.clear()
 
         # DEDENT finales hasta nivel 0
         while len(self.indent_stack) > 1:

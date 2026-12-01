@@ -1,10 +1,11 @@
-# ElYirs - Analizador léxico
+# ElYirs-py - Analizador léxico
 
-[Breve descripción del lenguaje y proposito del lexer 1-2 lineas]
-Analizador léxico de python a ensamblador
+Analizador léxico, escrito a mano en Python, nombrado como **ELYirs**: un subconjunto de Python que el
+traductor ELYirs-py convertirá a ensamblador x86. Convierte archivos `.elypy` en una lista de tokens y
+reporta cada error léxico con su línea y columna.
 
 ## Información del curso
-- **Materia**: Programación de sistemas de base 1
+- **Materia**: Programación de sistemas de base 1 - Grupo k
 - **Institución**: Universidad autonoma de Tamaulipas
 - **Semestre** : 2026 - 3 
 - **Profesor**: Muñoz Quintero Dante Adolfo
@@ -20,8 +21,35 @@ Analizador léxico de python a ensamblador
 
 ## Descripción del lenguaje
 
-El proposito es leer lenguaje natural con el proposito de realizar calculos, tablas
-u operaciones sencillas.
+ELYirs sirve para escribir programas sencillos que leen números, hacen cálculos y muestran
+resultados, con la sintaxis de Python. Conserva solo las construcciones que tienen una traducción.
+
+- **Bloques por sangría:** una instrucción por línea; un bloque empieza después de `:` y se marca
+  con 4 espacios.
+- **Variables sin declaración:** se crean con la primera asignación (`total = 0`).
+- **Números enteros:** decimales (`40`, `1_000`), hexadecimales (`0xFF`) y binarios (`0b1010`).
+- **Operadores:** aritméticos (`+ - * // %`), de comparación (`== != < > <= >=`), lógicos
+  (`and or not`) y de asignación compuesta (`+= -= *= //= %=`).
+- **Control de flujo:** `if` / `elif` / `else`, `while`, `for i in range(...)`, `break`,
+  `continue` y `pass`.
+- **Funciones:** `def` y `return`.
+- **Entrada y salida:** `int(input())` lee un entero y `print(...)` muestra un valor o una cadena.
+- **Comentarios:** desde `#` hasta el final de la línea.
+
+```python
+def promedio(suma, cantidad):
+    resultado = suma // cantidad
+    return resultado
+
+total = 0
+cantidad = int(input())
+while total < 100:
+    total += cantidad
+print(promedio(total, 2))
+```
+
+El analizador también reconoce el resto de los tokens de Python (listas, `import`, clases,
+excepciones), para que una fase posterior avise que ELYirs-Py no los admite.
 
 ## Tokens reconocidos
 
@@ -42,17 +70,21 @@ El analizador léxico clasifica los elementos del código fuente en las siguient
 | **Módulos soportados**      | Librerías estándar y científicas reconocidas por el traductor             | `math`, `random`, `sys`, `os`, `csv`, `datetime`, `numpy`, `pandas`, `matplotlib`                                   |
 | **Errores léxicos**         | Detección de tokens mal formados, caracteres inválidos o sangría corrupta | `INVALID_CHARACTER`, `INVALID_NUMBER`, `UNTERMINATED_STRING`, `MIXED_TABS_SPACES`, `UNMATCHED_BRACKET`              |
 
+En total son 204 tipos de token. Las reglas completas, con la expresión regular de cada uno y qué
+parte admite el lenguaje, están en [`grammar/reglas-lexicas.md`](grammar/reglas-lexicas.md).
+
 ## Cómo ejecutar
 
 **Requisitos previos**
-- Python 3.10 o superior (utiliza tipado nativo moderno y soporte para sintaxis match/case).
-- No requiere librerías externas para ejecutar el análisis léxico (usa únicamente la biblioteca estándar de Python).
+- Python 3.10 o superior.
+- No requiere librerías externas para ejecutar el análisis léxico, usa únicamente la biblioteca estándar de Python.
 
 **Clonar el reposiotorio y entrar en la dirección del proyecto**
 
-``git clone <URL_DEL_REPOSITORIO>``
-
-``cd <NOMBRE_DEL_REPOSITORIO>``
+```bash
+git clone <URL_DEL_REPOSITORIO>
+cd <NOMBRE_DEL_REPOSITORIO>
+```
 
 **Ejecutar analizador léxico**
 
@@ -71,9 +103,16 @@ python src/main_lexer.py tests/Valid/programa1.elypy
 
 ## Ejemplos de uso
 
-En main_lexer se encuentra en una variable `EJEMPLO_POR_OMISION` la ruta para ejecutar los siguientes archivos de prueba.
+> En main_lexer se encuentra una variable `EJEMPLO_POR_OMISION` la ruta para ejecutar los siguientes archivos de prueba.
 
-`errores1.elypy, errores1.elypy, programa1.elypy y programa2.elypy `
+Los archivos de prueba están en `Tests/`:
+
+| Archivo                        | Tipo        | Resultado                                                                              |
+|--------------------------------|-------------|----------------------------------------------------------------------------------------|
+| `Tests/Valid/programa1.elypy`  | Válido      | 171 tokens, sin errores                                                                |
+| `Tests/Valid/programa2.elypy`  | Válido      | 176 tokens, sin errores                                                                |
+| `Tests/Invalid/errores1.elypy` | Con errores | 48 tokens, 5 errores: identificadores inválidos y símbolos desconocidos                |
+| `Tests/Invalid/errores2.elypy` | Con errores | 47 tokens, 7 errores: números mal formados, cadena sin cerrar y agrupadores sin pareja |
 
 ```bash
 python src/main_lexer.py
@@ -260,188 +299,12 @@ LINEA COL  TIPO                  CATEGORIA           LEXEMA                     
 
 Total de tokens generados: 171
 
-==============================================================================
-1. CONSTANTES UNIVERSALES
-==============================================================================
-  LEXEMA      TIPO        VALOR                   USOS  NOTA                                    
-  ----------------------------------------------------------------------------------------------
-
-==============================================================================
-2. FUNCIONES ESTANDAR
-==============================================================================
-  2.1 Funciones integradas
-  LEXEMA            ARIDAD   RETORNO     USOS  NOTA                                
-  ---------------------------------------------------------------------------------
-  print             0..*     NoneType    6                                         
-  input             0..1     str         2                                         
-  int               0..2     int         2                                         
-  range             1..3     range       1                                         
-
-  2.2 Excepciones
-  LEXEMA            ARIDAD   RETORNO     USOS  NOTA                                
-  ---------------------------------------------------------------------------------
-
-  2.3 Módulos soportados
-  LEXEMA            ARIDAD   RETORNO     USOS  NOTA                                
-  ---------------------------------------------------------------------------------
-
-  2.4 Funciones de módulos
-  LEXEMA            ARIDAD   RETORNO     USOS  NOTA                                
-  ---------------------------------------------------------------------------------
-
-==============================================================================
-3. PALABRAS RESERVADAS
-==============================================================================
-  LEXEMA      TOKEN       GRUPO                             USOS  
-  ----------------------------------------------------------------
-  def         DEF         Funciones                         2     
-  return      RETURN      Funciones                         2     
-  if          IF          Decisiones                        2     
-  elif        ELIF        Decisiones                        1     
-  else        ELSE        Decisiones                        2     
-  while       WHILE       Repeticiones                      1     
-  for         FOR         Repeticiones                      1     
-  in          IN          Repeticiones                      1     
-
-==============================================================================
-4. IDENTIFICADORES DEL USUARIO
-==============================================================================
-  Ámbito: global   (global)
-  LEXEMA            SUBTIPO             TIPO         VALOR     DECL   ASIG  USOS (líneas)   DIRECCION x86  DETALLE                                             
-  -------------------------------------------------------------------------------------------------------------------------------------------------------------
-  promedio          funcion             funcion                3:5    1     20              promedio       (suma, cantidad) -> desconocido   marco: 4 bytes    
-  es_aprobatorio    funcion             funcion                7:5    1     22              es_aprobatorio (nota) -> desconocido                               
-  total             variable            int                    10:1   2     16,20           v_total                                                            
-  cantidad          variable            int                    11:1   1     14,19,20        v_cantidad                                                         
-  contador          variable            int                    12:1   2     14,17           v_contador                                                         
-  calificacion      variable            int                    15:5   1     16              v_calificacion                                                     
-  media             variable            desconocido            20:5   1     21,22,24        v_media                                                            
-  i                 variable            int                    31:5   1     32              v_i                                                                
-
-  Ámbito: global.promedio   (funcion)
-  LEXEMA            SUBTIPO             TIPO         VALOR     DECL   ASIG  USOS (líneas)   DIRECCION x86  DETALLE                                             
-  -------------------------------------------------------------------------------------------------------------------------------------------------------------
-  suma              parametro           desconocido            3:14   1     4               [ebp+8]                                                            
-  cantidad          parametro           desconocido            3:20   1     4               [ebp+12]                                                           
-  resultado         variable            desconocido            4:5    1     5               [ebp-4]                                                            
-
-  Ámbito: global.es_aprobatorio   (funcion)
-  LEXEMA            SUBTIPO             TIPO         VALOR     DECL   ASIG  USOS (líneas)   DIRECCION x86  DETALLE                                             
-  -------------------------------------------------------------------------------------------------------------------------------------------------------------
-  nota              parametro           desconocido            7:20   1     8               [ebp+8]                                                            
-
-
-============================================================
 Compilación exitosa. No se encontraron errores.
-============================================================
 ```
 
 **Salida esperada de errores1.elypy**
 
 ```
-LINEA COL  TIPO                  CATEGORIA           LEXEMA                        VALOR
-----------------------------------------------------------------------------------------
-1     1    COMMENT               ESPECIAL            # errores1.elypy - Identi...  '# errores1.elypy - Identificadores invalidos y simbolos desconocidos'
-1     1    NL                    ESPECIAL            \n                            '\n'
-2     1    COMMENT               ESPECIAL            # Este archivo NO debe pa...  '# Este archivo NO debe pasar: cada linea marcada provoca un error lexico.'
-2     1    NL                    ESPECIAL            \n                            '\n'
-3     1    NL                    ESPECIAL            \n                            '\n'
-4     1    IDENTIFIER            IDENTIFICADOR       contador                      'contador'
-4     10   ASSIGN                OPERADOR_ASIGNACION =                             '='
-4     12   INTEGER               NUMERO              10                            10
-4     14   NEWLINE               ESPECIAL            \n                            '\n'
-5     1    INVALID_IDENTIFIER    ERROR               123abc                        '123abc'
-5     8    ASSIGN                OPERADOR_ASIGNACION =                             '='
-5     10   INTEGER               NUMERO              5                             5
-5     28   COMMENT               ESPECIAL            # identificador que empie...  '# identificador que empieza con digito'
-5     66   NEWLINE               ESPECIAL            \n                            '\n'
-6     1    IDENTIFIER            IDENTIFICADOR       total                         'total'
-6     7    ASSIGN                OPERADOR_ASIGNACION =                             '='
-6     9    IDENTIFIER            IDENTIFICADOR       contador                      'contador'
-6     18   PLUS                  OPERADOR_ARITMETICO +                             '+'
-6     20   INTEGER               NUMERO              7                             7
-6     22   INVALID_CHARACTER     ERROR               $                             '$'
-6     28   COMMENT               ESPECIAL            # simbolo desconocido '$'     "# simbolo desconocido '$'"
-6     53   NEWLINE               ESPECIAL            \n                            '\n'
-7     1    INVALID_IDENTIFIER    ERROR               2variable                     '2variable'
-7     11   ASSIGN                OPERADOR_ASIGNACION =                             '='
-7     13   IDENTIFIER            IDENTIFICADOR       contador                      'contador'
-7     28   COMMENT               ESPECIAL            # identificador que empie...  '# identificador que empieza con digito'
-7     66   NEWLINE               ESPECIAL            \n                            '\n'
-8     1    IDENTIFIER            IDENTIFICADOR       promedio                      'promedio'
-8     10   ASSIGN                OPERADOR_ASIGNACION =                             '='
-8     12   IDENTIFIER            IDENTIFICADOR       total                         'total'
-8     18   INVALID_CHARACTER     ERROR               ?                             '?'
-8     20   INTEGER               NUMERO              2                             2
-8     28   COMMENT               ESPECIAL            # simbolo desconocido '?'     "# simbolo desconocido '?'"
-8     53   NEWLINE               ESPECIAL            \n                            '\n'
-9     1    IDENTIFIER            IDENTIFICADOR       resultado                     'resultado'
-9     11   ASSIGN                OPERADOR_ASIGNACION =                             '='
-9     13   IDENTIFIER            IDENTIFICADOR       promedio                      'promedio'
-9     22   BIT_AND               OPERADOR_BITS       &                             '&'
-9     24   INTEGER               NUMERO              1                             1
-9     26   INVALID_CHARACTER     ERROR               ¿                             '¿'
-9     28   COMMENT               ESPECIAL            # simbolo desconocido '¿'     "# simbolo desconocido '¿'"
-9     53   NEWLINE               ESPECIAL            \n                            '\n'
-10    1    BUILTIN_PRINT         FUNCION_INTEGRADA   print                         'print'
-10    6    LPAREN                AGRUPACION          (                             '('
-10    7    IDENTIFIER            IDENTIFICADOR       resultado                     'resultado'
-10    16   RPAREN                AGRUPACION          )                             ')'
-10    17   NEWLINE               ESPECIAL            \n                            '\n'
-11    1    EOF                   ESPECIAL                                          None
-
-Total de tokens generados: 48
-
-==============================================================================
-1. CONSTANTES UNIVERSALES
-==============================================================================
-  LEXEMA      TIPO        VALOR                   USOS  NOTA                                    
-  ----------------------------------------------------------------------------------------------
-
-==============================================================================
-2. FUNCIONES ESTANDAR
-==============================================================================
-  2.1 Funciones integradas
-  LEXEMA            ARIDAD   RETORNO     USOS  NOTA                                
-  ---------------------------------------------------------------------------------
-  print             0..*     NoneType    1                                         
-
-  2.2 Excepciones
-  LEXEMA            ARIDAD   RETORNO     USOS  NOTA                                
-  ---------------------------------------------------------------------------------
-
-  2.3 Módulos soportados
-  LEXEMA            ARIDAD   RETORNO     USOS  NOTA                                
-  ---------------------------------------------------------------------------------
-
-  2.4 Funciones de módulos
-  LEXEMA            ARIDAD   RETORNO     USOS  NOTA                                
-  ---------------------------------------------------------------------------------
-
-==============================================================================
-3. PALABRAS RESERVADAS
-==============================================================================
-  LEXEMA      TOKEN       GRUPO                             USOS  
-  ----------------------------------------------------------------
-
-==============================================================================
-4. IDENTIFICADORES DEL USUARIO
-==============================================================================
-  Ámbito: global   (global)
-  LEXEMA            SUBTIPO             TIPO         VALOR     DECL   ASIG  USOS (líneas)   DIRECCION x86  DETALLE                                             
-  -------------------------------------------------------------------------------------------------------------------------------------------------------------
-  contador          variable            int          10        4:1    1     6,7             v_contador                                                         
-  total             variable            desconocido            6:1    1     8               v_total                                                            
-  promedio          variable            desconocido            8:1    1     9               v_promedio                                                         
-  resultado         variable            desconocido            9:1    1     10              v_resultado                                                        
-
-==============================================================================
-ADVERTENCIAS
-==============================================================================
-  - el código tiene 5 error(es) léxico(s); la tabla puede quedar incompleta
-
-
-============================================================
 SE ENCONTRARON 5 ERROR(ES):
 
 1. [Léxico] Línea 5, Columna 1: Identificador inválido (posiblemente comienza con números).
@@ -467,5 +330,5 @@ SE ENCONTRARON 5 ERROR(ES):
 5. [Léxico] Línea 9, Columna 26: Carácter no válido o no reconocido.
    Lexema problemático: '¿'
     resultado = promedio & 1 ¿ # simbolo desconocido '¿'
-                             ^
+                           ^
 ```

@@ -52,10 +52,10 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
-from Src.Scanner import Scanner
+from Scanner import Scanner
 from Token import Token
 try:                                   # opcional: solo para el reporte final
-    from Src.ErrorHandler import ErrorManager, FaseError
+    from ErrorHandler import ErrorManager, FaseError
 except ImportError:                    # si ErrorHandler.py no está, la tabla igual funciona
     ErrorManager = FaseError = None
 from TokenTypes import (
